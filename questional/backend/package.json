@@ -1,0 +1,22 @@
+{
+  "name": "questional",
+  "version": "1.0.0",
+  "description": "1.问卷首页\r 2.答题页\r 3.得分页",
+  "main": "index.js",
+  "type": "module",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@koa/cors": "^5.0.0",
+    "@koa/router": "^15.7.1",
+    "koa": "^3.3.0",
+    "mysql2": "^3.26.1"
+  }
+}
