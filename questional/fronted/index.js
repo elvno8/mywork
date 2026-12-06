@@ -16,8 +16,4 @@ document.getElementById('startLabel').addEventListener('click', () => {
 })
 
 
-fetch('http://localhost:3000/question')
-  .then(response => response.json())
-  .then(data => {
-    document.querySelector('.qcard__question').textContent = data[0].title;
-  });
+

@@ -1,7 +1,6 @@
 const Koa = require('koa')
 const app = new Koa()
 const userRouter = require('./routes/user.js')
-
 app.use(userRouter.routes())
 const homeRouter = require('./routes/home.js')
 app.use(homeRouter.routes())

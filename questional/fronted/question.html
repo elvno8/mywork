@@ -25,7 +25,7 @@
       </span>
       <span class="brand__name">生活常识小问卷</span>
     </div>
-    <p class="site-meta" id="siteMeta">匿名作答 · 5 题 · 100 分</p>
+    <p class="site-meta" id="siteMeta">匿名作答 · <span class="questionCount">0</span> 题 · 100 分</p>
   </header>
 
   <main>
@@ -34,7 +34,7 @@
       <h1 class="sr-only">生活常识答题</h1>
       <div class="progress">
         <div class="progress__meta">
-          <span class="progress__label" id="progressLabel">第 1 / 5 题</span>
+          <span class="progress__label" id="progressLabel">第 1 / <span class="questionCount">0</span> 题</span>
           <span class="progress__percent" id="progressPercent">20%</span>
         </div>
         <div class="progress__track" id="progressBar" role="progressbar" aria-label="答题进度" aria-valuemin="1"
@@ -45,8 +45,10 @@
 
       <div class="qcard" id="qcard">
         <p class="qcard__eyebrow">单选题</p>
-        <h2 class="qcard__question" id="questionText"></h2>
-        <div class="options" id="options" role="radiogroup" aria-labelledby="questionText"></div>
+        <h2 class="qcard__question" id="questionText">
+          <span class="questionText">0</span>
+        </h2>
+        <div class="options" id="options" role="radiogroup" aria-labelledby="questionText"><span class="optionText">0</span></div>
         <div class="notice notice--error" id="submitError" role="alert" hidden>
           <svg class="od-icon notice__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -76,5 +78,5 @@
 
   <p class="sr-only" id="srLive" aria-live="polite"></p>
 </body>
-
+<script src="./question.js"></script>
 </html>

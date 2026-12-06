@@ -2,17 +2,36 @@
 // 1. 先到数据库表 questions 随机获取一道题， 
 // 同时拿着这道题的id到 options 表中获取跟这道题相关的选项，返回给前端
 
-import db from '../config/db.js';
-import Router from '@koa/router';
 
+import Router from '@koa/router';
 const router = new Router();
+
+import db from '../config/db.js';
 
 // 1. 先到数据库表 questions 随机获取一道题
 router.get('/question', async (ctx) => {
-    const [rows] = await db.query('SELECT * FROM questions ORDER BY RAND() LIMIT 1');
-    console.log(rows);
-    ctx.body = rows[0];
+    const [questionrow] = await db.query('SELECT * FROM questions ORDER BY RAND() LIMIT 1');
+    console.log(questionrow);
+
+    const [optionrow] = await db.query('SELECT * FROM options WHERE question_id = ?', [ctx.query.question_id]);
+    console.log(optionrow);
+    ctx.body = {
+        options: optionrow.map(row => row.option)
+    }
+
+    ctx.body = {
+        title: questionrow[0].title,
+        question_list_count: 5,
+        question_id: questionrow[0].id,
+        options: optionrow.map(row => row.option)
+    }
+    
 });
+
+// 同时拿着这道题的id到 options 表中获取跟这道题相关的选项，返回给前端
+
+
+
 
 export default router;
 
