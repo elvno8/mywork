@@ -8,3 +8,6 @@
 2.问卷调查选项表（options）
 3.问卷调查回答表（response_answers）
 4.问卷调查的类型表（surveys）
+
+#接口设计
+1.首页接口（/home） 返回首页需要的数据
