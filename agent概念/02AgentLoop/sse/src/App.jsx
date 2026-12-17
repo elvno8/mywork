@@ -1,0 +1,44 @@
+import { useRef } from 'react'
+
+export default function App() {
+  const inputRef = useRef(null)
+  const [output, setOutput] = useRef('思考中...')
+
+  const sendMessage = async () => {
+    const msg = inputRef.current.value
+    if (!msg) {
+      return
+    }
+
+    const endpoint = 'http://localhost:3000/chat'
+    //const response = await fetch(endpoint, {
+    //  method: 'GET',
+     // params: {
+    //    msg
+    //  }
+    //})
+    //const data = await response.json()
+    //console.log(data)
+    //因为后端提供的接口中要跟前端建立持久连接，且返回的是事件流，所以这里不能用fetch来请求
+    const eventSource = new EventSource('${endpoint}?msg=${msg}')
+    eventSource.addEventListener('message', (event) => {  //监听后端返回的时间流
+      console.log(event.data)
+      setOutput((prev) => prev +  event.data)
+    })
+    eventSource.addEventListener('end', (event) => {
+      console.log(event)
+      eventSource.close()
+    })
+  }
+
+  return (
+    <div>
+      <div>
+        <input type="text" placeholder="请输入" ref={inputRef} />
+        <button onClick={sendMessage}>发送</button>
+      </div>
+
+      <div className="output">{output}</div>
+    </div>
+  )
+}
