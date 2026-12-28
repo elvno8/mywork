@@ -7,3 +7,50 @@
  - dotenv:是环境变量解析工具
 
 2. 配置 tsconfig.json
+
+
+## 进程持久化
+  1. readline: 读取用户输入
+  2. 消息历史：把之前的对话传给模型
+
+## 总结
+  1. 模型的调用：streamText + model
+  2. 消息管理：messages 
+  3. 交互循环：ask 递归  readline -> streamText -> push -> readline  的循环
+
+
+# 从能聊天到能干活
+ - 差一个循环：模型不止跑一次，而是跑一个循环----想、做、看结果
+ - think -> act -> observer
+
+ ## 工具组成
+  1. description
+  2. inputSchema
+  3. execute
+
+ ## streamText + whenstop
+  - 导致了AI SDK会自动创建一个循环，直到stopWhen条件不满足循环结束。但是这个循环是隐藏起来的，我们无法干预。
+
+  - 生产级别的Agent,都需要自己能够控制循环，每次循环中间做一些其他的操作。比如：token追踪、超时处理、错误处理等。
+
+ ## 自己动手开发AgentLoop
+  1. 定义了工具（description + inputSchema + execute）
+  2. streamText 加了 tools 参数
+  3. 用 fullStream 替换了 textStream,处理工具调用和结果返回
+  4. 加了一个while循环，每次循环处理一个消息
+
+# 给Agent装保险丝
+ 1. 死循环检测：
+  - 通用重复：重复调用同一个工具，参数相同，结果相同
+  - 乒乓循环：A-B-A-B 重复切换，结果无进展
+
+  * 工具指纹：工具名 + 参数 做一次确定性的JSON序列化，然后哈希加密
+  * 同样的输入 + 同样的输出 === 无进展
+  * 滑动窗口：维护一个窗口，窗口大小为x个消息，如果窗口内有重复的工具指纹，就认为是死循环
+
+  - 10次：提醒模型        20次：阻断工具调用、强制结束循环         30次： 强制结束循环
+
+ 2. Token 预算
+
+ 3. API容错
+  
