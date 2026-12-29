@@ -1,15 +1,22 @@
 import { streamText, type ModelMessage } from 'ai'
 import { detect, recordCall, recordResult, resetHistory } from './loop-detection.ts'
 import { sleep, calculateDelay, isRetryable } from './retry.ts'
+import { ToolRegistry } from '../tools/tool-registry.ts'
 
 const MAX_STEPS = 50  // 最大循环次数
 const MAX_RETRIES = 3  // 最大重试次数
 
+export interface BudgetState {
+  used: number
+  limit: number
+}
+
 export async function agentLoop(
   model: any,
-  tools: any,
+  registry: ToolRegistry,
   messages: ModelMessage[],
   system: string,
+  budget: BudgetState,    //预算
 ) {
   let step = 0  // 当前循环次数
   resetHistory()
@@ -18,19 +25,12 @@ export async function agentLoop(
     step++
     console.log(`\n ----step ${step} ----`);
 
-    // const result = streamText({
-    //   model: model as any,
-    //   system,
-    //   messages,
-    //   tools,
-    //   maxRetries: 0
-    // })
-
     let hasToolCall = false
     let fullText = ''
     let shouldBreak = false
     let lastToolCall: { name: string, input: unknown } | null = null
     let stepResponse: Awaited<ReturnType<typeof streamText>['response']>
+    let stepUsage:  any
 
     // 步骤重试
     for (let attempt = 1; ; attempt++) {
@@ -39,7 +39,7 @@ export async function agentLoop(
           model: model as any,
           system,
           messages,
-          tools,
+          tools: registry.toAISDKFormat(),   //保障每个工具都符合AISDK格式要求
           maxRetries: 0
         })
 
@@ -81,6 +81,7 @@ export async function agentLoop(
         }
 
         stepResponse = await result.response  // 等待模型返回完整结果
+        stepUsage = await result.usage  // 模型返回内容自带的token消耗信息
         break
       } catch (error) {
         if (attempt > MAX_RETRIES || !isRetryable(error)) throw error
@@ -103,6 +104,17 @@ export async function agentLoop(
     // 拿到这一步的完整结果，追加到消息历史
     const stepMessages = stepResponse.messages
     messages.push(...stepMessages)
+
+    //Token 预算追踪： budget  由调用方持有，每一轮循环要持续累积
+    const inputTokens = typeof stepUsage?.inputTokens === 'number' ? stepUsage.inputTokens : (stepUsage?.inputTokens ?.total ?? 0)
+    const outputTokens = typeof stepUsage?.outputTokens === 'number' ? stepUsage.outputTokens : (stepUsage?.outputTokens ?.total ?? 0)
+    budget.used += inputTokens + outputTokens
+    const pct = Math.round(budget.used / budget.limit * 100)  //Math.round 四舍五入到最近的整数
+    console.log(`\n [Token预算] 已使用 ${budget.used} / ${budget.limit} 个token，占总预算 ${pct}%`);
+    if (budget.used >= budget.limit) {
+      console.log(`\n [Token预算] 预算耗尽，强制停止循环]`);
+      break
+    }
 
     // 退出条件：模型没有再需要调用的工具了
     if (!hasToolCall) {
