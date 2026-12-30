@@ -6,7 +6,8 @@ import {createInterface} from 'node:readline'
 import { agentLoop ,type BudgetState} from './agent/loop.ts'
 import { ToolRegistry } from './tools/tool-registry.ts'
 import { allTools } from './tools/file-tools.ts'
-
+import { bashTool } from './tools/shell-tool.ts'
+import { webFetchTool, pickSearchTool } from './tools/web-search.ts'
 
 const kimi = createOpenAI({
   baseURL: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
@@ -26,10 +27,10 @@ const SYSTEM = `你是一个Super Agent，一个专注于软件开发的AI助手
       需要查询数据的时候，主动使用工具，不要编造数据。
       回答要简洁直接。`
 
-const budget: BudgetState = { used: 0,limit: 10000}
+const budget: BudgetState = { used: 0,limit: 100000}
 
 const registry = new ToolRegistry()
-registry.register(...allTools)
+registry.register(...allTools,bashTool,webFetchTool,pickSearchTool())
 console.log(`已注册工具 ${registry.getAll().length} 个工具 `);
 for (const tool of registry.getAll()) {
   const flags = [
